@@ -1,0 +1,32 @@
+version: "3.8"
+
+services:
+  vaultwarden:
+    image: vaultwarden/server:latest
+    container_name: vaultwarden
+    restart: unless-stopped
+    environment:
+      - WEBSOCKET_ENABLED=true
+      - SIGNUPS_ALLOWED=false # Set to true initially if you need to create your first account
+    ports:
+      - "8080:80"
+    volumes:
+      - ./vw-data:/data
+
+  # Note: The official Kasm requires an install script, but this linuxserver image provides a simpler containerized version for personal use
+  kasm:
+    image: lscr.io/linuxserver/kasm:latest
+    container_name: kasm
+    privileged: true
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Etc/UTC
+      - KASM_PORT=4443
+    volumes:
+      - /opt/kasm/data:/ext
+      - /var/run/docker.sock:/var/run/docker.sock
+    ports:
+      - 3000:3000
+      - 4443:4443
+    restart: unless-stopped

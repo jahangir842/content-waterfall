@@ -1,0 +1,50 @@
+{
+  "name": "01 Folder Creation and Video Stitching",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 15
+            }
+          ]
+        }
+      },
+      "id": "trigger-node-id",
+      "name": "Check for new Riverside Clip",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.1,
+      "position": [ 200, 200 ]
+    },
+    {
+      "parameters": {
+        "command": "=/data-storage/scripts/video_stitcher.sh /data-storage/standard_intro.mp4 \"{{$json.clip_path}}\" /data-storage/standard_outro.mp4 \"{{$json.output_path}}\""
+      },
+      "id": "ffmpeg-Command",
+      "name": "Run FFmpeg Command",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [ 600, 200 ]
+    }
+  ],
+  "connections": {
+    "Check for new Riverside Clip": {
+      "main": [
+        [
+          {
+            "node": "Run FFmpeg Command",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "1"
+}

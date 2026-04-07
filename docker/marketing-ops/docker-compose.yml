@@ -1,0 +1,121 @@
+version: '3.8'
+
+services:
+  # ----------------------------------------------------
+  # 1. Chatwoot (Customer Support / Unified Inbox)
+  # ----------------------------------------------------
+  chatwoot_redis:
+    image: redis:alpine
+    restart: always
+    volumes:
+      - chatwoot_redis_data:/data
+
+  chatwoot_db:
+    image: postgres:12
+    restart: always
+    environment:
+      - POSTGRES_PASSWORD=chatwoot_db_password
+    volumes:
+      - chatwoot_db_data:/var/lib/postgresql/data
+
+  chatwoot:
+    image: chatwoot/chatwoot:latest
+    depends_on:
+      - chatwoot_db
+      - chatwoot_redis
+    ports:
+      - '3001:3000'
+    environment:
+      - SECRET_KEY_BASE=replace_me_with_a_long_random_string
+      - DATABASE_URL=postgres://postgres:chatwoot_db_password@chatwoot_db:5432/chatwoot?pool=5
+      - REDIS_URL=redis://chatwoot_redis:6379
+      - FRONTEND_URL=https://chatwoot.yourdomain.com
+      - ENABLE_ACCOUNT_SIGNUP=false
+
+  # ----------------------------------------------------
+  # 2. EspoCRM (CRM)
+  # ----------------------------------------------------
+  espocrm_db:
+    image: mariadb:10.11
+    restart: always
+    environment:
+      - MARIADB_ROOT_PASSWORD=espocrm_root_password
+      - MARIADB_DATABASE=espocrm
+      - MARIADB_USER=espocrm
+      - MARIADB_PASSWORD=espocrm_password
+    volumes:
+      - espocrm_db_data:/var/lib/mysql
+  
+  espocrm:
+    image: espocrm/espocrm:latest
+    restart: always
+    depends_on:
+      - espocrm_db
+    ports:
+      - '8081:80'
+    environment:
+      - ESPOCRM_DATABASE_HOST=espocrm_db
+      - ESPOCRM_DATABASE_USER=espocrm
+      - ESPOCRM_DATABASE_PASSWORD=espocrm_password
+    volumes:
+      - espocrm_data:/var/www/html
+
+  # ----------------------------------------------------
+  # 3. Metabase (Data & Operations Reporting)
+  # ----------------------------------------------------
+  metabase_db:
+    image: postgres:14
+    restart: always
+    environment:
+      - POSTGRES_PASSWORD=metabase_db_password
+      - POSTGRES_USER=metabase
+      - POSTGRES_DB=metabase
+    volumes:
+      - metabase_db_data:/var/lib/postgresql/data
+  
+  metabase:
+    image: metabase/metabase:latest
+    restart: always
+    depends_on:
+      - metabase_db
+    ports:
+      - '3002:3000'
+    environment:
+      - MB_DB_TYPE=postgres
+      - MB_DB_DBNAME=metabase
+      - MB_DB_PORT=5432
+      - MB_DB_USER=metabase
+      - MB_DB_PASS=metabase_db_password
+      - MB_DB_HOST=metabase_db
+
+  # ----------------------------------------------------
+  # 4. Stirling-PDF (PDF manipulation)
+  # ----------------------------------------------------
+  stirling-pdf:
+    image: frooodle/s-pdf:latest
+    restart: unless-stopped
+    ports:
+      - '8082:8080'
+    volumes:
+      - stirling_training_data:/usr/share/tesseract-ocr/5/tessdata
+      - stirling_extra_configs:/configs
+    environment:
+      - DOCKER_ENABLE_SECURITY=false
+
+
+  # ----------------------------------------------------
+  # 5. Mixpost Pro & 6. Papermark (Placeholders)
+  # ----------------------------------------------------
+  # Note: Mixpost Pro is a commercial product that provides its own docker setup zip upon purchase.
+  # Papermark has complex build requirements with Vercel/Supabase, but a basic docker image exists.
+  # It is recommended to run Papermark via their official docker-compose separately if needed.
+
+
+volumes:
+  chatwoot_redis_data:
+  chatwoot_db_data:
+  espocrm_db_data:
+  espocrm_data:
+  metabase_db_data:
+  stirling_training_data:
+  stirling_extra_configs:

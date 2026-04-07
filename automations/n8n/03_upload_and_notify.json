@@ -1,0 +1,58 @@
+{
+  "name": "03 Upload and Notify",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "/data-storage/04_Final_Approved",
+        "events": [
+          "add"
+        ]
+      },
+      "id": "watch-folder",
+      "name": "Local File Trigger (Approved)",
+      "type": "n8n-nodes-base.localFileTrigger",
+      "typeVersion": 1,
+      "position": [ 200, 200 ]
+    },
+    {
+      "parameters": {
+        "channelId": "YOUR_CHANNEL_ID",
+        "title": "={{$json.baseName}}",
+        "description": "Uploaded automatically via n8n"
+      },
+      "id": "youtube-upload",
+      "name": "YouTube",
+      "type": "n8n-nodes-base.youTube",
+      "typeVersion": 1,
+      "position": [ 500, 200 ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "n8n@yourdomain.com",
+        "toEmail": "you@yourdomain.com",
+        "subject": "System Alert: Upload Failed",
+        "html": "There was an error uploading the video."
+      },
+      "id": "error-email",
+      "name": "Send Email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2,
+      "position": [ 500, 400 ]
+    }
+  ],
+  "connections": {
+    "Local File Trigger (Approved)": {
+      "main": [
+        [
+          {
+            "node": "YouTube",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {}
+}

@@ -1,0 +1,41 @@
+{
+  "name": "02 AI Content Generation",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "trigger",
+      "name": "Webhook from Workflow 1",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [ 200, 200 ]
+    },
+    {
+      "parameters": {
+        "model": "gemini-1.5-pro-latest",
+        "prompt": "Here is the transcription of the podcast clip: {{$json.transcript}}. Please extract metadata, a 1000-word SEO blog post, 5 Linkedin Hooks for Sendpilot, and Key Moments."
+      },
+      "id": "gemini-ai",
+      "name": "Vertex AI (Gemini)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 3,
+      "position": [ 500, 200 ],
+      "notesInFlow": true,
+      "notes": "Replace this HTTP Request with the official Google Vertex AI / Gemini node if you connect your GCP account."
+    }
+  ],
+  "connections": {
+    "Webhook from Workflow 1": {
+      "main": [
+        [
+          {
+            "node": "Vertex AI (Gemini)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {}
+}
